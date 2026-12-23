@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МультиКод IDE — визуальное программирование</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🎨</text></svg>">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<!-- ============ ПАНЕЛЬ ИНСТРУМЕНТОВ (AGENT 1: UI) ============ -->
+<header id="toolbar">
+  <div class="tb-group">
+    <span id="logo" title="МультиКод IDE">🎨 <b>МультиКод</b></span>
+  </div>
+  <div class="tb-group">
+    <select id="langSel" title="Язык программирования"></select>
+  </div>
+  <div class="tb-group">
+    <button id="btnRun" class="tb-btn run" title="Запустить (Ctrl+Enter)">▶ <span data-i18n="run">Запуск</span></button>
+    <button id="btnStop" class="tb-btn stop" title="Остановить (Ctrl+F2 or Esc)" disabled>■ <span data-i18n="stop">Стоп</span></button>
+    <button id="btnClear" class="tb-btn" title="Очистить холст и консоль"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4.5 4.5l.6 9h5.8l.6-9M6.7 7.2v4M9.3 7.2v4"/></svg><span data-i18n="clear">Очистить</span></button>
+  </div>
+  <div class="tb-group">
+  </div>
+  <div class="tb-group">
+    <button id="btnSave" class="tb-btn" title="Сохранить проект (Ctrl+S)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h8l2 2v8H3zM5.5 3v3h5V3M5.5 13V9.5h5V13"/></svg><span data-i18n="save">Сохранить</span></button>
+    <button id="btnLoad" class="tb-btn" title="Открыть: проекты, примеры, файл"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 2H14V13H2z"/></svg><span data-i18n="load">Открыть</span></button>
+    <button id="btnTranslate" class="tb-btn" title="Перевести программу на другой язык"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h9M9 3l2.5 2L9 7M13.5 11h-9M7 13l-2.5-2L7 9"/></svg><span data-i18n="translate">Перевести</span></button>
+    <button id="btnExport" class="tb-btn" title="Экспорт: ZIP, PNG, файл проекта"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 6.5l3 3 3-3M2.5 11v2.5h11V11"/></svg><span data-i18n="export">Экспорт</span></button>
+  </div>
+  <div class="tb-group grow"></div>
+  <div class="tb-group">
+    <button id="btnHelp" class="tb-btn" title="Справка и документация API (F1)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 5.6c0-1.5 1-2.4 2.2-2.4 1.2 0 2.1.9 2.1 2 0 1.8-2.1 2-2.1 3.6"/><circle cx="8.2" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg><span data-i18n="help">Справка</span></button>
+    <button id="btnSettings" class="tb-btn" title="Настройки" aria-label="Настройки" data-i18n-aria="a11ySettings"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="10" cy="4.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="5" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+    <button id="btnTheme" class="tb-btn" title="Тема: тёмная/светлая" aria-label="Тема: тёмная/светлая" data-i18n-aria="a11yTheme"><svg class="ico ico-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 10.2A5.6 5.6 0 1 1 5.8 3 4.6 4.6 0 0 0 13 10.2z"/></svg><svg class="ico ico-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></button>
+  </div>
+</header>
+
+<!-- ============ ГЛАВНАЯ ОБЛАСТЬ ============ -->
+<div id="main">
+  <!-- Левая панель: редактор кода (AGENT 6) -->
+  <section id="editorPane">
+    <div id="editorHead">
+      <!-- тур 56: вкладки файлов проекта — главная program.<ext> + дополнительные -->
+      <div id="tabBar" role="tablist" aria-label="Файлы проекта"></div>
+    </div>
+    <!-- Баннер живой проверки: ошибка/предупреждение показываются при наборе, без запуска -->
+    <div id="errBanner" role="alert" aria-live="polite"><span class="ic">⚠</span><span class="tx" id="errBannerText"></span><button id="errBannerClose" title="Скрыть (до следующего запуска)" aria-label="Скрыть" data-i18n-aria="a11yHide">×</button></div>
+    <div id="editorWrap">
+      <div id="gutter" aria-hidden="true"></div>
+      <div id="editArea">
+        <div id="lineLayer" aria-hidden="true"></div>
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+          wrap="off" aria-label="Редактор кода"></textarea>
+        <div id="acPopup" role="listbox" aria-label="Автодополнение"></div>
+      </div>
+    </div>
+    <div id="findBar" style="display:none">
+      <input id="findInput" type="text" placeholder="Найти...">
+      <button id="findPrev" class="mini-btn" title="Назад (Shift+F3 / Shift+Enter)" aria-label="Назад" data-i18n-aria="a11yPrev">▲</button>
+      <button id="findNext" class="mini-btn" title="Вперёд (F3 / Enter)" aria-label="Вперёд" data-i18n-aria="a11yNext">▼</button>
+      <input id="replaceInput" type="text" placeholder="Заменить...">
+      <button id="replaceOne" class="mini-btn" title="Заменить первое совпадение" aria-label="Заменить одно" data-i18n-aria="a11yReplaceOne">⟳</button>
+      <button id="replaceAll" class="mini-btn" title="Заменить все совпадения" aria-label="Заменить все" data-i18n-aria="a11yReplaceAll">⟳⟳</button>
+      <span id="findCount"></span>
+      <button id="findClose" class="mini-btn" title="Закрыть поиск" aria-label="Закрыть" data-i18n-aria="a11yClose">✕</button>
+    </div>
+</section>
+
+  <div id="splitV" class="splitter splitter-v" title="Потяните, чтобы изменить размер"></div>
+
+  <!-- Правая панель: холст (AGENT 2: Graphics Engine) -->
+  <section id="canvasPane">
+    <div id="canvasBar">
+      <span class="cv-title">🖼 <span data-i18n="canvas">Холст</span></span>
+      <span id="coordsLabel">x: 0, y: 0</span>
+      <span class="grow"></span>
+      <button id="btnPng" class="mini-btn" title="Сохранить картинку в PNG">🖼 PNG</button>
+      <button id="btnDetach" class="mini-btn" title="Открыть холст в отдельном окне">⧉ <span data-i18n="detach">Отдельно</span></button>
+      <button id="btnMaximize" class="mini-btn" title="Развернуть холст на всё окно" aria-label="Развернуть холст" data-i18n-aria="a11yMaximize">⛶</button>
+    </div>
+    <div id="canvasWrap"><canvas id="canvas" width="100" height="100" aria-label="Холст рисования (canvas)">Ваш браузер не поддерживает Canvas.</canvas></div>
+  </section>
+</div>
+
+<div id="splitH" class="splitter splitter-h" title="Потяните, чтобы изменить размер"></div>
+
+<!-- Нижняя панель: консоль и переменные (AGENT 4: Debugger) -->
+<section id="bottomPane">
+  <div id="bottomTabs">
+    <button class="btab active" data-tab="console">🖨 <span data-i18n="console">Консоль</span></button>
+    <button class="btab" data-tab="vars">📋 <span data-i18n="variables">Переменные</span></button>
+    <span class="grow"></span>
+    <span id="runState" class="run-state"></span>
+    <button id="btnConsoleClear" class="mini-btn" title="Очистить консоль" aria-label="Очистить консоль" data-i18n-aria="a11yClearConsole">🧹</button>
+    <button id="btnBottomHide" class="mini-btn" title="Свернуть/развернуть панель">▾</button>
+  </div>
+  <div id="consoleOut" tabindex="0"></div>
+  <div id="varsPanel" style="display:none">
+    <table id="varsTable"><thead><tr><th data-i18n="varName">Имя</th><th data-i18n="varValue">Значение</th></tr></thead><tbody></tbody></table>
+    <div id="varsEmpty" data-i18n="varsEmpty">Переменные появятся во время отладки или после запуска программы.</div>
+  </div>
+  <div id="consoleInputWrap">
+    <span id="consolePrompt">›</span>
+    <input id="consoleInput" type="text" spellcheck="false"
+      placeholder="Введите значение (если программа ждёт ввода) или выражение для вычисления" aria-label="Ввод консоли">
+  </div>
+</section>
+
+<footer id="statusBar">
+  <span id="stPos">Стр 1, Кол 1</span>
+  <span id="stLang">JavaScript</span>
+  <span class="grow"></span>
+  <span id="stMsg"></span>
+  <span id="stTime"></span>
+  <span id="stStore" title="Состояние хранилища">💾</span>
+</footer>
+
+<!-- Модальные окна строятся динамически (AGENT 1) -->
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
