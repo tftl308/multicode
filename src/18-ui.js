@@ -1186,6 +1186,39 @@
         '<p style="' + P + '">' + (en
           ? 'Programs are stored only in this browser tab\u2019s sessionStorage — no server ever receives your code.'
           : 'Программы хранятся только в sessionStorage вкладки браузера — код не отправляется ни на какой сервер.') + '</p>';
+      /* тур 68: скачать портативную версию одной кнопкой.
+         На http(s): <a download> сохраняет ту же страницу как файл
+         (same-origin — браузер скачивает, не переходит). На file() —
+         пояснение: это уже и есть портативная версия. */
+      var h4dl = U.el('h4', { text: en ? 'Portable version' : 'Портативная версия' });
+      h4dl.style.cssText = H;
+      var dlWrap = U.el('div');
+      dlWrap.style.cssText = 'margin:6px 0';
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var base = location.href.replace(/[^\/]*$/, '');
+        var aDl = U.el('a', { text: '\u2B07 ' + (en ? 'Download the portable app (single file)' : 'Скачать портативную версию (один файл)') });
+        aDl.href = location.href;
+        aDl.setAttribute('download', 'МультиКод.html');
+        aDl.style.cssText = 'display:inline-block;padding:8px 14px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer';
+        var aZip = U.el('a', { text: 'ZIP' });
+        aZip.href = base + 'multicode-portable.zip';
+        aZip.setAttribute('download', 'multicode-portable.zip');
+        aZip.style.cssText = 'display:inline-block;margin-left:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);text-decoration:none;cursor:pointer';
+        var dlNote = U.el('div', { text: en
+          ? 'One HTML file (~1.3 MB): save it and it works offline on any computer — this very page is that file.'
+          : 'Один HTML-файл (~1.3 МБ): сохраните его — работает офлайн на любом компьютере. Эта страница и есть тот самый файл.' });
+        dlNote.style.cssText = 'color:var(--text-dim);font-size:12.5px;margin-top:5px;line-height:1.5';
+        dlWrap.appendChild(aDl); dlWrap.appendChild(aZip); dlWrap.appendChild(dlNote);
+      } else {
+        var locNote = U.el('div', { text: en
+          ? 'You are already running the portable version — this is a single HTML file on your disk: copy it to a USB stick or send it by email.'
+          : 'Вы уже работаете в портативной версии — это один HTML-файл у вас на диске: можно скопировать на флешку или переслать.' });
+        locNote.style.cssText = 'color:var(--text-dim);font-size:12.5px;line-height:1.5';
+        dlWrap.appendChild(locNote);
+      }
+      var h4first = div.querySelectorAll('h4')[0];
+      div.insertBefore(h4dl, h4first);
+      div.insertBefore(dlWrap, h4dl);
       return div;
     },
 

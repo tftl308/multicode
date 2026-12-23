@@ -121,6 +121,22 @@ function ok(c, n, extra) {
     }
   }
 
+  /* ── 5. тур 68: «О программе» — строка скачивания портативной версии ── */
+  const aboutTab = tabs.filter(function (t2) { return t2.textContent === 'О программе'; })[0];
+  ok(!!aboutTab, 'вкладка «О программе» есть');
+  if (aboutTab) {
+    aboutTab.click();
+    const txt = modal.textContent;
+    ok(txt.indexOf('Портативная версия') >= 0, '«О программе»: раздел «Портативная версия» (тур 68)');
+    /* jsdom: about:blank — не http(s) → ветка-пояснение «уже портативная версия» */
+    ok(/портативн|portable/i.test(txt), '«О программе»: строка о портативности/скачивании есть');
+    const dl = modal.querySelector('a[download]');
+    ok(!dl, 'в офлайн-контексте кнопки скачивания нет (пояснение вместо неё)');
+  }
+  const zipP = path.join(__dirname, '..', 'multicode-portable.zip');
+  ok(fs.existsSync(zipP) && fs.readFileSync(zipP).slice(0, 2).toString() === 'PK',
+     'ZIP портативной версии лежит рядом со сборкой (для сайта)', fs.existsSync(zipP) ? fs.statSync(zipP).size + ' байт' : 'нет файла');
+
   console.log('═══ tour67: ' + pass + ' ✓, ' + fail + ' ✗ ═══');
   process.exit(fail ? 1 : 0);
 })();

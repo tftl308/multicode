@@ -6,3 +6,4 @@ uploads/
 МультиКод.html
 index.dev.html
 *.zip
+!multicode-portable.zip

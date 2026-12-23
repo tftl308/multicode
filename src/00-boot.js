@@ -13,7 +13,7 @@
   'use strict';
   var g = (typeof window !== 'undefined') ? window : globalThis;
   var IDE = g.IDE = g.IDE || {};
-  IDE.TOUR = 67;   // номер тура разработки — обновляется в каждом туре (см. README)
+  IDE.TOUR = 68;   // номер тура разработки — обновляется в каждом туре (см. README)
   /* тур 32: номер тура = номер версии (1.<тур>) */
   IDE.VERSION = '1.' + IDE.TOUR;
   IDE.modules = [];

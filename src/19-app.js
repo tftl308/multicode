@@ -149,7 +149,7 @@
           if (app.hasUnsavedChanges()) { e.preventDefault(); e.returnValue = ''; }
         } catch (e2) {}
       });
-      IDE.ui.consoleWrite('МультиКод IDE v' + IDE.VERSION + ' (тур ' + IDE.TOUR + ') — ' + (IDE.i18n.lang === 'en' ? 'ready. Press F1 for help.' : 'готов к работе. F1 — справка.'), 'info');
+      IDE.ui.consoleWrite('МультиКод IDE v' + IDE.VERSION + ' (тур ' + IDE.TOUR + ') — ' + (IDE.i18n.lang === 'en' ? 'ready. Press F1 for help. Portable copy: Help \u2192 About.' : 'готов к работе. F1 — справка. Портативная копия: Справка \u2192 «О программе».'), 'info');
       IDE.ui.setRunState('idle', '');
       IDE.ui.status('OK', 'ok');
     },
